@@ -1,6 +1,6 @@
 import { Pinecone } from '@pinecone-database/pinecone';
 import { OpenAI } from 'openai';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabaseClient';
 
 export interface SearchResult {
   id: string;
@@ -25,10 +25,7 @@ export class RetrievalService {
       this.openai = new OpenAI({
         apiKey: process.env.OPENAI_API_KEY!,
       });
-      this.supabase = createClient(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_SERVICE_KEY!
-      );
+this.supabase = supabase;
       this.indexName = process.env.PINECONE_INDEX_NAME!;
     } catch (error) {
       console.error('[RetrievalService] Error initializing:', (error as any).message);

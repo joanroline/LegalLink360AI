@@ -42,9 +42,13 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || '',
 });
 
+const ws = require('ws');
 const supabase = createClient(
   process.env.SUPABASE_PROJECT_URL || '',
-  process.env.SUPABASE_SECRET_API_KEY || ''
+  process.env.SUPABASE_SECRET_API_KEY || '',
+  {
+    realtime: { transport: ws }
+  }
 );
 
 const BATCH_SIZE = 5; // Process 5 chunks at a time
@@ -92,16 +96,16 @@ function log(message: string, color: keyof typeof colors = 'reset') {
 /**
  * Extract text from PDF file
  */
-async function extractPDFText(filePath: string): Promise<{ text: string; numPages: number }> {
+async function extractPDFText(filePath: string): Promise<{ text: string; numpages: number }> {
   try {
     log(`📖 Reading PDF: ${filePath}`, 'cyan');
     const fileBuffer = fs.readFileSync(filePath);
     const data = await pdfParse(fileBuffer);
     
-    log(`✅ PDF extracted: ${data.numpages || data.numPages || 'unknown'} pages`, 'green');
+    log(`✅ PDF extracted: ${data.numpages || data.numpages || 'unknown'} pages`, 'green');
     return {
       text: data.text,
-      numPages: data.numpages || data.numPages || 0,
+      numpages: data.numpages || data.numpages || 0,
     };
   } catch (error: any) {
     log(`❌ Failed to extract PDF: ${error.message}`, 'red');
@@ -409,8 +413,8 @@ async function main() {
       throw new Error(`PDF not found at ${pdfPath}`);
     }
 
-    const { text, numPages } = await extractPDFText(pdfPath);
-    log(`📄 Total pages: ${numPages}`, 'green');
+    const { text, numpages } = await extractPDFText(pdfPath);
+    log(`📄 Total pages: ${numpages}`, 'green');
     log(`📊 Total text size: ${(text.length / 1024).toFixed(2)} KB`, 'green');
 
     // Chunk document
@@ -428,7 +432,7 @@ async function main() {
       content_type: 'application/pdf',
       file_path: pdfPath,
       file_size_bytes: text.length,
-      page_count: numPages,
+      page_count: numpages,
       chunk_count: chunks.length,
       language: 'en',
       jurisdiction: 'Uganda',

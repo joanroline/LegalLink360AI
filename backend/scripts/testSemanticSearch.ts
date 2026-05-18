@@ -23,7 +23,10 @@ const openaiApiKey = process.env.OPENAI_API_KEY!;
 
 const pinecone = new Pinecone({ apiKey: pineconeApiKey });
 const openai = new OpenAI({ apiKey: openaiApiKey });
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const ws = require('ws');
+const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+  realtime: { transport: ws }
+});
 
 // Sample test queries
 const testQueries = [
